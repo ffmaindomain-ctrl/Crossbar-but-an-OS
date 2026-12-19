@@ -22,7 +22,7 @@ in_repo() { xbps-query -R --repository="$REPO" -p pkgver "$1" >/dev/null 2>&1; }
 DEPS=()
 for p in bash git curl jq rust cargo pkg-config gcc make gtk4-devel \
          libwebkitgtk60-devel eudev-libudev-devel squashfs-tools xorriso \
-         dosfstools mtools liblz4 kmod file; do
+         dosfstools mtools liblz4 kmod file e2fsprogs; do
     in_repo "$p" && DEPS+=("$p") || echo "   build dep not in repo: $p"
 done
 xbps-install -y -R "$REPO" "${DEPS[@]}"
@@ -77,5 +77,12 @@ cd build/void-mklive
     -o "$OUT/crossbar-os-$DATE-x86_64.iso"
 
 cd "$OUT"
+ISO="crossbar-os-$DATE-x86_64.iso"
+size=$(stat -c %s "$ISO")
+if [ "$size" -lt 1000000000 ]; then
+    echo "!! ISO is only $((size/1048576)) MB: the system image inside is empty. Failing the build."
+    rm -f "$ISO"
+    exit 1
+fi
 sha256sum "crossbar-os-$DATE-x86_64.iso" > "crossbar-os-$DATE-x86_64.iso.sha256"
 ls -lh "$OUT"

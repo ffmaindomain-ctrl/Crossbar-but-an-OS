@@ -18,7 +18,7 @@ AUTH=()
 LIST='duckstation|stenzek/duckstation|DuckStation-x64\.AppImage$|any
 pcsx2|PCSX2/pcsx2|linux-appimage-x64-Qt\.AppImage$|any
 rpcs3|RPCS3/rpcs3-binaries-linux|_linux64\.AppImage$|latest
-flycast|flyinghead/flycast|x86_64\.AppImage$|latest
+flycast|flyinghead/flycast|(x86_64|linux).*\.(AppImage|zip)$|any
 azahar|azahar-emu/azahar|\.AppImage$|latest
 cemu|cemu-project/Cemu|x86_64\.AppImage$|any'
 
@@ -36,15 +36,37 @@ echo "$LIST" | while IFS='|' read -r name repo re mode; do
     url=$(asset_url "$repo" "$re" "$mode")
     if [ -z "$url" ]; then echo "    !! no matching asset, skipping"; continue; fi
     echo "    $url"
-    if ! curl -fsSL --retry 3 -o "$WORK/$name.AppImage" "$url"; then
+    rm -rf "$WORK/dl" && mkdir -p "$WORK/dl"
+    if ! curl -fsSL --retry 3 -o "$WORK/dl/file" "$url"; then
         echo "    !! download failed, skipping"; continue
     fi
-    chmod +x "$WORK/$name.AppImage"
-    ( cd "$WORK" && rm -rf squashfs-root && "./$name.AppImage" --appimage-extract >/dev/null 2>&1 ) || {
-        echo "    !! extract failed, skipping"; continue; }
+    img="$WORK/$name.AppImage"
+    if [[ "$url" == *.zip ]]; then
+        unzip -q "$WORK/dl/file" -d "$WORK/dl/z" || { echo "    !! bad zip, skipping"; continue; }
+        found=$(find "$WORK/dl/z" -iname '*.AppImage' | head -1)
+        [ -n "$found" ] || { echo "    !! no AppImage in zip, skipping"; continue; }
+        mv "$found" "$img"
+    else
+        mv "$WORK/dl/file" "$img"
+    fi
+    chmod +x "$img"
+    rm -rf "$WORK/squashfs-root"
+    ( cd "$WORK" && "$img" --appimage-extract >/dev/null 2>&1 ) || true
+    if [ ! -e "$WORK/squashfs-root/AppRun" ]; then
+        # Fallback: find the embedded squashfs and unpack it directly
+        rm -rf "$WORK/squashfs-root"
+        for off in $(grep -aobP 'hsqs' "$img" | cut -d: -f1 | head -20); do
+            unsquashfs -q -n -d "$WORK/squashfs-root" -o "$off" "$img" >/dev/null 2>&1 \
+                && [ -e "$WORK/squashfs-root/AppRun" ] && break
+            rm -rf "$WORK/squashfs-root"
+        done
+    fi
+    if [ ! -e "$WORK/squashfs-root/AppRun" ]; then
+        echo "    !! could not unpack, skipping"; rm -f "$img"; continue
+    fi
+    rm -f "$img"
     rm -rf "$STAGE/opt/$name"
     mv "$WORK/squashfs-root" "$STAGE/opt/$name"
-    rm -f "$WORK/$name.AppImage"
     cat > "$STAGE/usr/local/bin/$name" <<WRAP
 #!/bin/sh
 exec /opt/$name/AppRun "\$@"
