@@ -18,7 +18,7 @@ AUTH=()
 LIST='duckstation|stenzek/duckstation|DuckStation-x64\.AppImage$|any
 pcsx2|PCSX2/pcsx2|linux-appimage-x64-Qt\.AppImage$|any
 rpcs3|RPCS3/rpcs3-binaries-linux|_linux64\.AppImage$|latest
-flycast|flyinghead/flycast|(x86_64|linux).*\.(AppImage|zip)$|any
+flycast|flyinghead/flycast|x86_64.*\.AppImage$|any
 azahar|azahar-emu/azahar|\.AppImage$|latest
 cemu|cemu-project/Cemu|x86_64\.AppImage$|any'
 
