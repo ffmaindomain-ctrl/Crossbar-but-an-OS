@@ -1,0 +1,180 @@
+# Crossbar OS — frontend config.
+# Per-user overrides: ~/.config/crossbar/crossbar.toml (same keys; [[system]]
+# entries with the same id replace these).
+#
+# {rom} is replaced by the full path of the selected game.
+
+[theme]
+accent = "#ff3333"      # waves, selection glow, highlights
+background = "#000000"
+show_empty_systems = false   # Batocera-style: hide consoles with no games
+
+[paths]
+# Every <path>/<system id>/ folder is scanned. First existing path wins for
+# "Open ROM folder". /userdata is the CROSSBAR-labelled partition if present.
+roms = ["/userdata/roms", "~/roms"]
+
+[hotkeys]
+# Hold both on any pad (including PadLink) to quit the running game.
+exit_game = ["select", "start"]
+# Toggle the drop-down terminal from anywhere.
+terminal = ["select", "r1"]
+
+# ---------------------------------------------------------------- Sony
+[[system]]
+id = "ps1"
+name = "PlayStation"
+short = "PS1"
+extensions = ["cue", "chd", "pbp", "iso", "bin", "m3u", "ecm"]
+command = "duckstation -batch -fullscreen -- {rom}"
+
+[[system]]
+id = "ps2"
+name = "PlayStation 2"
+short = "PS2"
+extensions = ["iso", "chd", "cso", "zso", "bin", "gz"]
+command = "pcsx2 -batch -fullscreen -nogui -- {rom}"
+
+[[system]]
+id = "ps3"
+name = "PlayStation 3"
+short = "PS3"
+extensions = ["iso", "bin"]
+folders = true          # game folders (PS3_GAME / EBOOT.BIN) count as games
+command = "rpcs3 --no-gui {rom}"
+
+[[system]]
+id = "psp"
+name = "PlayStation Portable"
+short = "PSP"
+extensions = ["iso", "cso", "chd", "pbp"]
+command = "PPSSPPSDL --fullscreen {rom}"
+
+# ------------------------------------------------------------ Nintendo
+[[system]]
+id = "nes"
+name = "NES / Famicom"
+short = "NES"
+extensions = ["nes", "fds", "unf", "zip"]
+command = "mednafen -video.fs 1 {rom}"
+
+[[system]]
+id = "snes"
+name = "Super Nintendo"
+short = "SNES"
+extensions = ["sfc", "smc", "zip"]
+command = "mednafen -video.fs 1 {rom}"
+
+[[system]]
+id = "n64"
+name = "Nintendo 64"
+short = "N64"
+extensions = ["z64", "n64", "v64"]
+command = "mupen64plus --fullscreen {rom}"
+
+[[system]]
+id = "gc"
+name = "GameCube"
+short = "GC"
+extensions = ["iso", "gcm", "rvz", "gcz", "ciso"]
+command = "dolphin-emu -b -e {rom}"
+
+[[system]]
+id = "wii"
+name = "Wii"
+short = "WII"
+extensions = ["iso", "wbfs", "rvz", "wad"]
+command = "dolphin-emu -b -e {rom}"
+
+[[system]]
+id = "wiiu"
+name = "Wii U"
+short = "WIIU"
+extensions = ["wua", "wux", "rpx", "wud"]
+command = "cemu -f -g {rom}"
+
+[[system]]
+id = "gb"
+name = "Game Boy"
+short = "GB"
+extensions = ["gb", "zip"]
+command = "mgba-qt -f {rom}"
+
+[[system]]
+id = "gbc"
+name = "Game Boy Color"
+short = "GBC"
+extensions = ["gbc", "zip"]
+command = "mgba-qt -f {rom}"
+
+[[system]]
+id = "gba"
+name = "Game Boy Advance"
+short = "GBA"
+extensions = ["gba", "zip"]
+command = "mgba-qt -f {rom}"
+
+[[system]]
+id = "nds"
+name = "Nintendo DS"
+short = "NDS"
+extensions = ["nds"]
+command = "melonDS -f {rom}"
+
+[[system]]
+id = "3ds"
+name = "Nintendo 3DS"
+short = "3DS"
+extensions = ["3ds", "cci", "cxi", "3dsx", "app"]
+command = "azahar {rom}"
+
+[[system]]
+id = "vb"
+name = "Virtual Boy"
+short = "VB"
+extensions = ["vb", "vboy"]
+command = "mednafen -video.fs 1 {rom}"
+
+# ---------------------------------------------------------------- Sega
+[[system]]
+id = "sms"
+name = "Master System"
+short = "SMS"
+extensions = ["sms", "zip"]
+command = "mednafen -video.fs 1 {rom}"
+
+[[system]]
+id = "md"
+name = "Mega Drive / Genesis"
+short = "MD"
+extensions = ["md", "gen", "bin", "smd", "zip"]
+command = "mednafen -video.fs 1 {rom}"
+
+[[system]]
+id = "gg"
+name = "Game Gear"
+short = "GG"
+extensions = ["gg", "zip"]
+command = "mednafen -video.fs 1 {rom}"
+
+[[system]]
+id = "saturn"
+name = "Saturn"
+short = "SAT"
+extensions = ["cue", "chd", "m3u"]
+command = "mednafen -video.fs 1 {rom}"
+
+[[system]]
+id = "dc"
+name = "Dreamcast"
+short = "DC"
+extensions = ["gdi", "cdi", "chd", "cue"]
+command = "flycast {rom}"
+
+# ----------------------------------------------------------------- PC
+[[system]]
+id = "dos"
+name = "DOS"
+short = "DOS"
+extensions = ["exe", "com", "bat", "conf"]
+command = "dosbox -fullscreen {rom}"

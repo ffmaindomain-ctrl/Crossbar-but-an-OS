@@ -1,0 +1,5 @@
+# Crossbar OS: tty1 boots straight into the console UI.
+[ -f ~/.bashrc ] && . ~/.bashrc
+if [ "$(tty)" = /dev/tty1 ] && [ -z "$WAYLAND_DISPLAY" ] && [ ! -e ~/.no-crossbar ]; then
+    exec crossbar-session
+fi

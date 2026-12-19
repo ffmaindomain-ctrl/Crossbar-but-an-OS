@@ -1,0 +1,19 @@
+#!/bin/sh
+# Drop-down terminal toggle (alacritty, Rust). Bound to Super+Enter, F12
+# and SELECT+R1 on any gamepad. Works over fullscreen games: the game is
+# un-fullscreened while the terminal is shown and restored when it hides.
+tree=$(swaymsg -t get_tree 2>/dev/null)
+
+if ! printf '%s' "$tree" | jq -e '.. | objects | select(.app_id? == "xb-term")' >/dev/null 2>&1; then
+    swaymsg 'mark --add xbfs, fullscreen disable' >/dev/null 2>&1
+    exec alacritty --class xb-term
+fi
+
+visible=$(printf '%s' "$tree" | jq -r '[.. | objects | select(.app_id? == "xb-term") | .visible][0]')
+if [ "$visible" = "true" ]; then
+    swaymsg '[app_id="xb-term"] scratchpad show' >/dev/null
+    swaymsg '[con_mark="xbfs"] fullscreen enable; [con_mark="xbfs"] unmark xbfs' >/dev/null 2>&1
+else
+    swaymsg 'mark --add xbfs, fullscreen disable' >/dev/null 2>&1
+    swaymsg '[app_id="xb-term"] scratchpad show' >/dev/null
+fi

@@ -1,0 +1,14 @@
+[package]
+name = "crossbar"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Crossbar: PS3-style XMB frontend for Crossbar OS"
+
+[dependencies]
+eframe = { version = "0.38", default-features = false, features = ["glow", "wayland", "x11", "default_fonts"] }
+gilrs = "0.11"
+serde = { version = "1", features = ["derive"] }
+toml = "1"
+shell-words = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }

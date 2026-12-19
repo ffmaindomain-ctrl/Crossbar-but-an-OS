@@ -1,0 +1,35 @@
+#!/bin/sh
+# Crossbar OS boot tasks (runit runs this at the end of stage 1).
+
+echo crossbar > /etc/hostname
+hostname crossbar
+
+# /userdata: a partition labelled CROSSBAR (USB stick, SSD...) keeps games,
+# BIOS and saves across reboots. Without one, /userdata lives in RAM.
+mkdir -p /userdata
+dev=$(blkid -L CROSSBAR 2>/dev/null)
+if [ -n "$dev" ] && ! mountpoint -q /userdata; then
+    fstype=$(blkid -o value -s TYPE "$dev")
+    case "$fstype" in
+        ntfs)  mount -t ntfs-3g -o uid=1000,gid=1000,umask=022 "$dev" /userdata ;;
+        exfat|vfat) mount -o uid=1000,gid=1000,umask=022 "$dev" /userdata ;;
+        *)     mount "$dev" /userdata ;;
+    esac
+fi
+mkdir -p /userdata/roms /userdata/bios /userdata/saves
+
+# Live user: give it the groups the session needs (dracut only adds
+# audio,video,wheel).
+for u in $(awk -F: '$3>=1000 && $3<60000 {print $1}' /etc/passwd); do
+    for g in input _seatd network storage plugdev kvm; do
+        getent group "$g" >/dev/null && usermod -aG "$g" "$u"
+    done
+    case "$(stat -c %T -f /userdata)" in
+        ext*|btrfs|xfs|tmpfs|overlay*) chown -R "$u:$u" /userdata 2>/dev/null ;;
+    esac
+    # ~/roms -> /userdata/roms so both paths in crossbar.toml work
+    home=$(getent passwd "$u" | cut -d: -f6)
+    [ -d "$home" ] && [ ! -e "$home/roms" ] && ln -s /userdata/roms "$home/roms" && chown -h "$u:$u" "$home/roms"
+done
+
+modprobe -q uinput

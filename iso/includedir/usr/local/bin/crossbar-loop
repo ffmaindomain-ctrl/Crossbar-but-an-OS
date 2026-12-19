@@ -1,0 +1,6 @@
+#!/bin/sh
+# Keep the frontend alive: if Crossbar ever crashes, bring it back.
+while :; do
+    crossbar >> "$HOME/.cache/crossbar/crossbar.log" 2>&1
+    sleep 1
+done

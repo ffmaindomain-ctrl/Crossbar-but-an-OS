@@ -1,0 +1,9 @@
+[package]
+name = "padlinkd"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "PadLink receiver: turns PadLink phone packets into a virtual Xbox-layout gamepad via uinput"
+
+[dependencies]
+evdev = "0.13"

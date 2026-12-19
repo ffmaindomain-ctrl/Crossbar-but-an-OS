@@ -1,0 +1,2 @@
+# Power menu + service control from Crossbar without a password
+%wheel ALL=(root) NOPASSWD: /usr/bin/poweroff, /usr/bin/reboot, /usr/bin/sv

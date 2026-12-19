@@ -1,0 +1,4 @@
+# uinput for padlinkd (runs as root anyway) and the input group
+KERNEL=="uinput", MODE="0660", GROUP="input", OPTIONS+="static_node=uinput"
+# Make PadLink virtual pads readable by every emulator / SDL app
+SUBSYSTEM=="input", ATTRS{name}=="PadLink*", MODE="0666", TAG+="uaccess"

@@ -1,0 +1,18 @@
+#!/bin/sh
+# Starts the Crossbar kiosk session (sway + Crossbar). No systemd/logind:
+# seatd provides the seat, we make our own XDG_RUNTIME_DIR.
+if [ -z "$XDG_RUNTIME_DIR" ]; then
+    XDG_RUNTIME_DIR="/tmp/runtime-$(id -u)"
+    mkdir -p "$XDG_RUNTIME_DIR" && chmod 0700 "$XDG_RUNTIME_DIR"
+    export XDG_RUNTIME_DIR
+fi
+export XDG_SESSION_TYPE=wayland
+export XDG_CURRENT_DESKTOP=sway
+export MOZ_ENABLE_WAYLAND=1
+export QT_QPA_PLATFORM="wayland;xcb"
+export SDL_VIDEODRIVER="wayland,x11"
+export GTK_THEME=Adwaita:dark
+export GDK_BACKEND="wayland,x11"
+export WLR_NO_HARDWARE_CURSORS=1
+mkdir -p "$HOME/.cache/crossbar"
+exec dbus-run-session sway -c /etc/crossbar/sway.conf > "$HOME/.cache/crossbar/sway.log" 2>&1

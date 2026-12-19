@@ -1,0 +1,27 @@
+# Runtime packages for the Crossbar OS live ISO (Void Linux, glibc, x86_64).
+# One per line; lines starting with # are ignored. Packages that don't exist
+# in the repo are skipped with a warning by build-iso.sh (never fatal).
+
+# --- session (Wayland, no systemd: runit + seatd + dbus)
+sway swaybg seatd dbus polkit xorg-server-xwayland xdg-utils wlr-randr grim
+mesa-dri mesa-vulkan-radeon mesa-vulkan-intel vulkan-loader intel-video-accel
+qt6-wayland SDL2 libevdev
+font-hack-ttf dejavu-fonts-ttf noto-fonts-ttf
+
+# --- audio
+pipewire wireplumber alsa-pipewire alsa-utils
+
+# --- network / storage
+NetworkManager ntfs-3g exfatprogs dosfstools fuse fuse3 curl wget unzip xz
+
+# --- terminal + tools (alacritty = Rust terminal)
+alacritty alacritty-terminfo htop nano git sudo jq
+
+# --- browser runtime (xbrowse = gtk4 + webkitgtk 6.0)
+gtk4 libwebkitgtk60 gst-plugins-good1 gst-plugins-bad1 gst-libav
+
+# --- emulators from the Void repo
+mednafen mupen64plus dolphin-emu ppsspp mgba-qt melonDS desmume dosbox-staging
+
+# --- hardware
+linux-firmware linux-firmware-network

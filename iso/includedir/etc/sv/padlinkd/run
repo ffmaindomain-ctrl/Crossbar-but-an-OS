@@ -1,0 +1,6 @@
+#!/bin/sh
+# PadLink receiver — phone -> virtual gamepad (uinput)
+modprobe -q uinput 2>/dev/null
+[ -r ./conf ] && . ./conf
+exec 2>&1
+exec /usr/local/bin/padlinkd ${OPTS}

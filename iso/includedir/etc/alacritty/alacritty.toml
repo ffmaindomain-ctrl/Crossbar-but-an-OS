@@ -1,0 +1,28 @@
+[font]
+normal = { family = "Hack" }
+size = 12.0
+
+[window]
+padding = { x = 10, y = 8 }
+opacity = 0.96
+
+[colors.primary]
+background = "#000000"
+foreground = "#e6e6e6"
+
+[colors.cursor]
+cursor = "#ff3333"
+text = "#000000"
+
+[colors.normal]
+black = "#000000"
+red = "#ff3333"
+green = "#5fd75f"
+yellow = "#ffd75f"
+blue = "#5f87ff"
+magenta = "#d75fd7"
+cyan = "#5fd7d7"
+white = "#d0d0d0"
+
+[cursor.style]
+shape = "Beam"
