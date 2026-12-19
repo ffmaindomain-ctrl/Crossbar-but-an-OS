@@ -1,0 +1,60 @@
+name: Publish ISO as release
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Build run ID (blank = latest successful build)"
+        required: false
+  workflow_run:
+    workflows: ["Build Crossbar OS ISO"]
+    types: [completed]
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pick build run
+        id: pick
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          id="${{ github.event.inputs.run_id }}"
+          [ -z "$id" ] && id="${{ github.event.workflow_run.id }}"
+          [ -z "$id" ] && id=$(gh run list -R "$GITHUB_REPOSITORY" -w "Build Crossbar OS ISO" -s success -L 1 --json databaseId -q '.[0].databaseId')
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: crossbar-os-iso
+          path: iso
+          run-id: ${{ steps.pick.outputs.id }}
+          github-token: ${{ github.token }}
+
+      - name: Split ISO into parts under 2 GB
+        run: |
+          cd iso
+          ISO=$(ls *.iso)
+          split -b 1900M -d -a 2 "$ISO" "$ISO.part"
+          rm "$ISO"
+          ls -lh
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd iso
+          ISO=$(ls *.part00 | sed 's/\.part00$//')
+          TAG="iso-$(date +%Y%m%d-%H%M)"
+          cat > notes.md <<NOTES
+          Crossbar OS live ISO (Void Linux, runit). Download every part, then join them:
+
+          Linux:   cat $ISO.part* > $ISO && sha256sum -c $ISO.sha256
+          Windows: copy /b $ISO.part00 + $ISO.part01 $ISO
+          NOTES
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --title "Crossbar OS $TAG" --notes-file notes.md *.part* *.sha256
