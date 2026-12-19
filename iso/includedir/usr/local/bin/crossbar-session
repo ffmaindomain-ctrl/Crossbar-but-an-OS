@@ -15,6 +15,21 @@ export GTK_THEME=Adwaita:dark
 export GDK_BACKEND="wayland,x11"
 export WLR_NO_HARDWARE_CURSORS=1
 mkdir -p "$HOME/.cache/crossbar"
+
+# Keep saves + emulator settings on the CROSSBAR drive when it is plugged in:
+# ~/.config, ~/.local and emulator dot-folders become links into
+# /userdata/home, so everything survives a reboot.
+if [ -n "$HOME" ] && [ "$HOME" != / ] && mountpoint -q /userdata && [ -w /userdata ]; then
+    mkdir -p /userdata/home
+    for d in .config .local .mednafen .mupen64plus .dosbox .ppsspp .pcsx2; do
+        src="$HOME/$d"; dst="/userdata/home/$d"
+        [ -L "$src" ] && continue
+        mkdir -p "$dst"
+        if [ -d "$src" ]; then cp -rn "$src/." "$dst/" 2>/dev/null || continue; fi
+        rm -rf -- "${HOME:?}/${d:?}"
+        ln -s "$dst" "$src"
+    done
+fi
 export LIBSEAT_BACKEND=seatd
 dbus-run-session sway -c /etc/crossbar/sway.conf > "$HOME/.cache/crossbar/sway.log" 2>&1
 rc=$?

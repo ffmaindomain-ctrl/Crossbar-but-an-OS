@@ -40,6 +40,9 @@ install -Dm755 target/release/crossbar "$STAGE/usr/local/bin/crossbar"
 install -Dm755 target/release/padlinkd "$STAGE/usr/local/bin/padlinkd"
 install -Dm755 target/release/xbrowse  "$STAGE/usr/local/bin/xbrowse"
 rm -rf /tmp/crossbar-skel; cp -a iso/skel /tmp/crossbar-skel
+# The checkout belongs to the CI user (uid 1001): everything in the OS must be
+# owned by root, or sudo ignores /etc/sudoers.d entirely.
+chown -R root:root "$STAGE" /tmp/crossbar-skel
 
 if [ "${SKIP_EMULATORS:-0}" != 1 ]; then
     say "Fetching AppImage emulators (DuckStation, PCSX2, RPCS3, Flycast, Azahar, Cemu)"

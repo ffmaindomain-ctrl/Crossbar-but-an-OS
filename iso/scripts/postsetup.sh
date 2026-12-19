@@ -8,6 +8,8 @@ R=${1:?rootfs}
 chmod 755 "$R"/usr/local/bin/* "$R/etc/rc.local" \
           "$R/etc/sv/padlinkd/run" "$R/etc/sv/padlinkd/log/run" "$R/etc/sv/seatd/run"
 chmod 440 "$R/etc/sudoers.d/crossbar"
+chown root:root "$R/etc" "$R/etc/sudoers.d" "$R"/etc/sudoers.d/* "$R/usr/local" "$R/usr/local/bin" "$R"/usr/local/bin/*
+chmod 750 "$R/etc/sudoers.d"
 
 # Skeleton dotfiles for the live user (created at boot by dracut)
 install -m 644 /tmp/crossbar-skel/bash_profile "$R/etc/skel/.bash_profile"
