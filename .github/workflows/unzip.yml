@@ -1,0 +1,48 @@
+name: Unzip and build
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ["*.zip"]
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Unpack zip into the repo
+        run: |
+          set -euo pipefail
+          ZIP=$(ls -1 *.zip 2>/dev/null | head -1)
+          if [ -z "$ZIP" ]; then echo "No zip found"; exit 1; fi
+          echo "Unpacking $ZIP"
+          rm -rf /tmp/unz && mkdir /tmp/unz
+          unzip -q "$ZIP" -d /tmp/unz
+          SRC=/tmp/unz
+          # If the zip has one top folder (crossbar-os/), use what's inside it
+          n=$(ls -A "$SRC" | wc -l)
+          if [ "$n" -eq 1 ] && [ -d "$SRC/$(ls -A "$SRC")" ]; then
+            SRC="$SRC/$(ls -A "$SRC")"
+          fi
+          # Workflow files can't be committed by Actions; you add them by hand
+          rm -rf "$SRC/.github"
+          cp -a "$SRC/." .
+          git rm -q "$ZIP"
+
+      - name: Commit files
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Unpack $(date +%F)" || echo "Nothing to commit"
+          git push
+
+      - name: Start ISO build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run build-iso.yml --ref "${GITHUB_REF_NAME}"
