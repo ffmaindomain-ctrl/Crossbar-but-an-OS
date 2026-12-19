@@ -27,7 +27,7 @@ jobs:
             -e GITHUB_TOKEN \
             -v "$PWD:/src" -w /src \
             ghcr.io/void-linux/void-glibc-full:latest \
-            bash iso/build-iso.sh
+            sh -c 'xbps-install -Syu xbps; xbps-install -Syu; xbps-install -y bash && bash iso/build-iso.sh'
 
       - name: Upload ISO
         uses: actions/upload-artifact@v4
