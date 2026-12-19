@@ -21,7 +21,7 @@ alacritty alacritty-terminfo htop nano git sudo jq
 gtk4 libwebkitgtk60 gst-plugins-good1 gst-plugins-bad1 gst-libav
 
 # --- emulators from the Void repo
-mednafen mupen64plus dolphin-emu ppsspp mgba-qt melonDS desmume dosbox-staging
+libzip libao mednafen mupen64plus dolphin-emu ppsspp mgba-qt melonDS desmume dosbox-staging
 
 # --- hardware
 linux-firmware linux-firmware-network

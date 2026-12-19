@@ -22,7 +22,9 @@ in_repo() { xbps-query -R --repository="$REPO" -p pkgver "$1" >/dev/null 2>&1; }
 DEPS=()
 for p in bash git curl jq rust cargo pkg-config gcc make gtk4-devel \
          libwebkitgtk60-devel eudev-libudev-devel squashfs-tools xorriso \
-         dosfstools mtools liblz4 kmod file e2fsprogs; do
+         dosfstools mtools liblz4 kmod file e2fsprogs \
+         cmake ninja SDL2-devel libcurl-devel alsa-lib-devel pulseaudio-devel \
+         libglvnd-devel MesaLib-devel libzip-devel libao-devel; do
     in_repo "$p" && DEPS+=("$p") || echo "   build dep not in repo: $p"
 done
 xbps-install -y -R "$REPO" "${DEPS[@]}"
@@ -42,6 +44,7 @@ rm -rf /tmp/crossbar-skel; cp -a iso/skel /tmp/crossbar-skel
 if [ "${SKIP_EMULATORS:-0}" != 1 ]; then
     say "Fetching AppImage emulators (DuckStation, PCSX2, RPCS3, Flycast, Azahar, Cemu)"
     bash iso/scripts/fetch-emulators.sh "$STAGE"
+    bash iso/scripts/build-flycast.sh "$STAGE"
 fi
 
 say "Resolving package list"

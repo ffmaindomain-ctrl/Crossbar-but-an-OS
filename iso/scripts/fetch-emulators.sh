@@ -34,7 +34,12 @@ echo "$LIST" | while IFS='|' read -r name repo re mode; do
     [ -n "${ONLY:-}" ] && ! [[ " $ONLY " == *" $name "* ]] && continue
     echo "==> $name ($repo)"
     url=$(asset_url "$repo" "$re" "$mode")
-    if [ -z "$url" ]; then echo "    !! no matching asset, skipping"; continue; fi
+    if [ -z "$url" ]; then
+        echo "    !! no matching asset, skipping. Assets seen:"
+        curl -fsSL "${AUTH[@]}" "https://api.github.com/repos/$repo/releases?per_page=3" \
+            | jq -r '.[].assets[]?.name' 2>/dev/null | head -15 | sed 's/^/       /'
+        continue
+    fi
     echo "    $url"
     rm -rf "$WORK/dl" && mkdir -p "$WORK/dl"
     if ! curl -fsSL --retry 3 -o "$WORK/dl/file" "$url"; then
@@ -51,7 +56,16 @@ echo "$LIST" | while IFS='|' read -r name repo re mode; do
     fi
     chmod +x "$img"
     rm -rf "$WORK/squashfs-root"
+    rm -rf "$WORK/AppDir"
     ( cd "$WORK" && "$img" --appimage-extract >/dev/null 2>&1 ) || true
+    # Newer "anylinux"/uruntime AppImages (RPCS3) extract to AppDir and leave
+    # squashfs-root as a symlink to it: use the real directory.
+    if [ -L "$WORK/squashfs-root" ] || { [ ! -e "$WORK/squashfs-root" ] && [ -d "$WORK/AppDir" ]; }; then
+        real=$(cd "$WORK" && readlink -f squashfs-root 2>/dev/null)
+        [ -d "$real" ] || real="$WORK/AppDir"
+        rm -f "$WORK/squashfs-root"
+        [ "$real" != "$WORK/squashfs-root" ] && mv "$real" "$WORK/squashfs-root"
+    fi
     if [ ! -e "$WORK/squashfs-root/AppRun" ]; then
         # Fallback: find the embedded squashfs and unpack it directly
         rm -rf "$WORK/squashfs-root"
@@ -60,6 +74,9 @@ echo "$LIST" | while IFS='|' read -r name repo re mode; do
                 && [ -e "$WORK/squashfs-root/AppRun" ] && break
             rm -rf "$WORK/squashfs-root"
         done
+    fi
+    if [ -e "$WORK/squashfs-root/AppRun" ] && [ "$(du -sm "$WORK/squashfs-root" | cut -f1)" -lt 5 ]; then
+        echo "    !! unpacked folder is nearly empty, skipping"; rm -rf "$WORK/squashfs-root" "$img"; continue
     fi
     if [ ! -e "$WORK/squashfs-root/AppRun" ]; then
         echo "    !! could not unpack, skipping"; rm -f "$img"; continue
