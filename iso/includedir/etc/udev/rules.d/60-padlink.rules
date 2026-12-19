@@ -2,3 +2,5 @@
 KERNEL=="uinput", MODE="0660", GROUP="input", OPTIONS+="static_node=uinput"
 # Make PadLink virtual pads readable by every emulator / SDL app
 SUBSYSTEM=="input", ATTRS{name}=="PadLink*", MODE="0666", TAG+="uaccess"
+# Any real gamepad/joystick usable without the input group (no logind here)
+SUBSYSTEM=="input", ENV{ID_INPUT_JOYSTICK}=="1", MODE="0666"

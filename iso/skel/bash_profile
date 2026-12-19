@@ -1,5 +1,9 @@
 # Crossbar OS: tty1 boots straight into the console UI.
 [ -f ~/.bashrc ] && . ~/.bashrc
 if [ "$(tty)" = /dev/tty1 ] && [ -z "$WAYLAND_DISPLAY" ] && [ ! -e ~/.no-crossbar ]; then
-    exec crossbar-session
+    crossbar-session
+    echo
+    echo "  Crossbar session stopped. Log: ~/.cache/crossbar/sway.log"
+    echo "  Type 'crossbar-session' to try again, or 'tail -40 ~/.cache/crossbar/sway.log'."
+    echo
 fi

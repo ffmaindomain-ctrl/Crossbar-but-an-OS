@@ -6,7 +6,7 @@ R=${1:?rootfs}
 
 # GitHub web uploads drop exec bits and can't hold symlinks/dotfiles: fix here.
 chmod 755 "$R"/usr/local/bin/* "$R/etc/rc.local" \
-          "$R/etc/sv/padlinkd/run" "$R/etc/sv/padlinkd/log/run"
+          "$R/etc/sv/padlinkd/run" "$R/etc/sv/padlinkd/log/run" "$R/etc/sv/seatd/run"
 chmod 440 "$R/etc/sudoers.d/crossbar"
 
 # Skeleton dotfiles for the live user (created at boot by dracut)

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Crossbar OS: let the video group (the live user is always in it) use the seat
+exec seatd -g video

@@ -15,4 +15,8 @@ export GTK_THEME=Adwaita:dark
 export GDK_BACKEND="wayland,x11"
 export WLR_NO_HARDWARE_CURSORS=1
 mkdir -p "$HOME/.cache/crossbar"
-exec dbus-run-session sway -c /etc/crossbar/sway.conf > "$HOME/.cache/crossbar/sway.log" 2>&1
+export LIBSEAT_BACKEND=seatd
+dbus-run-session sway -c /etc/crossbar/sway.conf > "$HOME/.cache/crossbar/sway.log" 2>&1
+rc=$?
+[ $rc -ne 0 ] && tail -15 "$HOME/.cache/crossbar/sway.log"
+exit $rc
